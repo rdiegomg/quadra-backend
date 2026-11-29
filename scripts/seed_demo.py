@@ -356,7 +356,8 @@ def run(fresh: bool) -> None:
             raise SystemExit("Sin rubros: ejecuta primero scripts/seed_base.py")
 
         if db.scalar(select(func.count(Company.id))) and not fresh:
-            raise SystemExit("Ya existen empresas. Usa --fresh para regenerar.")
+            print("Ya existen empresas; se omite el seed demo (usa --fresh para regenerar).")
+            return
         if fresh:
             wipe(db)
 
