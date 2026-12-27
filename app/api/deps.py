@@ -1,7 +1,7 @@
 from collections.abc import Generator
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -9,12 +9,31 @@ from app.core.database import SessionLocal
 from app.core.security import decode_access_token
 from app.models.enums import UserRole
 from app.models.user import User
+from app.services import demo
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 
-def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
+def _demo_visit(request: Request) -> str | None:
+    """La visita a la demo a la que pertenece el token, si es de una."""
+    scheme, _, token = request.headers.get("Authorization", "").partition(" ")
+    if scheme.lower() != "bearer":
+        return None
+    try:
+        return decode_access_token(token).get("demo")
+    except jwt.PyJWTError:
+        return None
+
+
+def get_db(request: Request) -> Generator[Session, None, None]:
+    visit = _demo_visit(request)
+    db = demo.open_session(visit) if visit else SessionLocal()
+    if db is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="La visita a la demo vencio",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     try:
         yield db
     finally:

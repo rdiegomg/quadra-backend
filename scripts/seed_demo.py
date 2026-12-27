@@ -348,8 +348,10 @@ def create_network(db, companies) -> None:
         db.add(NetworkMember(network_id=network.id, company_id=company.id))
 
 
-def run(fresh: bool) -> None:
-    db = SessionLocal()
+def run(fresh: bool, session_factory=SessionLocal) -> None:
+    # Mismos datos cada vez, aunque se siembre mas de una vez en el proceso.
+    rng.seed(SEED)
+    db = session_factory()
     try:
         sectors = list(db.scalars(select(Sector)))
         if not sectors:

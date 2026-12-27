@@ -1,4 +1,6 @@
+import tempfile
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,6 +18,8 @@ class Settings(BaseSettings):
     # Demo: al materializar una propuesta, las demas empresas quedan
     # ACCEPTED automaticamente (solo para datos ficticios).
     demo_auto_accept: bool = True
+    # Donde se guardan las copias de cada visita a la demo (temporales).
+    demo_dir: str = str(Path(tempfile.gettempdir()) / "quadra-demo")
     # Credenciales del usuario admin creado por scripts.seed_base.
     admin_email: str = "admin@quadra.com"
     admin_password: str = "admin1234"

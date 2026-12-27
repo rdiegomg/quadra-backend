@@ -67,6 +67,20 @@ Stack: **Supabase** (Postgres) + **Render** (API FastAPI, Docker) + **Vercel** (
 - Para publicar: `git checkout produccion && git merge main && git push`
   en ambos repos → redeploy automático (Render) / manual (Vercel).
 
+## Servidor de la demo
+
+Es un servicio aparte del de producción, con `ENVIRONMENT=demo`. `POST /api/demo/start` le da a cada
+visita una copia propia de los datos (un archivo SQLite temporal, `app/services/demo.py`): lo que
+acepta, rechaza o carga no lo ve ninguna otra.
+
+- No hace falta configurar nada: alcanza con desplegar esta versión. La base de `DATABASE_URL` no se
+  usa para las visitas.
+- Las copias duran lo mismo que la sesión (`ACCESS_TOKEN_EXPIRE_MINUTES`) y se guardan hasta 300 a la
+  vez (unos 60 MB). Si el servidor se reinicia se pierden, y la web abre una visita nueva sola.
+- Tiene que correr en un solo proceso, como en el `Dockerfile`, o compartir `DEMO_DIR` entre todos.
+- En producción (`ENVIRONMENT=production`) la ruta responde 404.
+- Desplegar primero este servidor y después la web.
+
 ## Datos ficticios locales (no tocar en prod)
 
 - `scripts.seed_demo` corre **solo en local**; nunca en producción.

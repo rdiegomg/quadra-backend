@@ -17,11 +17,15 @@ def verify_password(plain_password: str, hashed: str) -> bool:
     return password_hash.verify(plain_password, hashed)
 
 
-def create_access_token(user_id: int, role: str) -> str:
+def create_access_token(
+    user_id: int, role: str, demo_visit: str | None = None
+) -> str:
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=settings.access_token_expire_minutes
     )
     payload = {"sub": str(user_id), "role": role, "exp": expire}
+    if demo_visit:
+        payload["demo"] = demo_visit
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 
 
