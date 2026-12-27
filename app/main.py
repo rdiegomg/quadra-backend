@@ -5,6 +5,7 @@ from app import __version__
 from app.api import (
     auth,
     companies,
+    demo,
     documents,
     network,
     obligations,
@@ -22,6 +23,7 @@ app = FastAPI(
 )
 
 app.include_router(auth.router, prefix="/api")
+app.include_router(demo.router, prefix="/api")
 app.include_router(sectors.router, prefix="/api")
 app.include_router(companies.router, prefix="/api")
 app.include_router(companies.admin_router, prefix="/api")

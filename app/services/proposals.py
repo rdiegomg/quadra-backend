@@ -79,7 +79,8 @@ def get_or_create_proposal(
     )
     db.add(proposal)
     db.flush()
-    auto_accept = get_settings().demo_auto_accept
+    # En la demo responden siempre: nadie mas esta mirando esa copia.
+    auto_accept = get_settings().demo_auto_accept or db.info.get("demo", False)
     for cid in company_ids:
         decided = auto_accept and cid != viewer_company_id
         db.add(

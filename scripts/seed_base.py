@@ -39,8 +39,8 @@ ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@quadra.com")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin1234")
 
 
-def run() -> None:
-    db = SessionLocal()
+def run(session_factory=SessionLocal) -> None:
+    db = session_factory()
     try:
         for name, description in SECTORS:
             if db.scalar(select(Sector).where(Sector.name == name)) is None:
